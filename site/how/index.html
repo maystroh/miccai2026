@@ -1,0 +1,644 @@
+<title>MICCAI Brain Anatomy</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: a schematic of the system on the left (four horizontal bands, build to agent), a reading panel on the right; design choices as a ledger below. */
+:root {
+  --bg: #f4f6f8;
+  --surface: #ffffff;
+  --ink: #16202b;
+  --muted: #5b6876;
+  --line: #d3dae2;
+  --band: #e9eef3;
+  --accent: #0f7a8a;        /* query / active path */
+  --accent-soft: #d5eef1;
+  --gpu: #2f62c9;  --gpu-soft: #dde7fb;
+  --llm: #b4610f;  --llm-soft: #fbe8d2;
+  --store: #6a4fb3; --store-soft: #e9e3f8;
+  --agent: #b0335a; --agent-soft: #f8dfe7;
+  --py: #3d5a73;   --py-soft: #e3ebf2;
+  --dim: 0.18;
+  --f-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --f-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f151c; --surface: #17202a; --ink: #e4eaf0; --muted: #98a6b4; --line: #2c3946; --band: #141c25;
+  --accent: #3fc1cf; --accent-soft: #11373d;
+  --gpu: #7ea3f2; --gpu-soft: #1a2a48; --llm: #f0a457; --llm-soft: #3a2711;
+  --store: #b29cf0; --store-soft: #2a2240; --agent: #f07ea0; --agent-soft: #3d1a27;
+  --py: #9cb7cf; --py-soft: #1e2b38; --dim: 0.2; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0f151c; --surface: #17202a; --ink: #e4eaf0; --muted: #98a6b4; --line: #2c3946; --band: #141c25;
+  --accent: #3fc1cf; --accent-soft: #11373d;
+  --gpu: #7ea3f2; --gpu-soft: #1a2a48; --llm: #f0a457; --llm-soft: #3a2711;
+  --store: #b29cf0; --store-soft: #2a2240; --agent: #f07ea0; --agent-soft: #3d1a27;
+  --py: #9cb7cf; --py-soft: #1e2b38; --dim: 0.2; color-scheme: dark; }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.55; }
+.wrap { max-width: 1480px; margin: 0 auto; padding-block: 28px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(26px, 3.2vw, 38px); font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-size: 22px; font-weight: 600; }
+code, .mono { font-family: var(--f-mono); font-size: 0.86em; }
+code { background: var(--band); padding: 1px 5px; border-radius: 4px; }
+header.top { display: grid; gap: 10px; margin-bottom: 20px; }
+.lede { color: var(--muted); max-width: 72ch; margin: 0; }
+.facts { display: flex; flex-wrap: wrap; gap: 8px 18px; font-family: var(--f-mono); font-size: 12.5px; color: var(--muted); }
+.facts b { color: var(--ink); font-weight: 500; font-variant-numeric: tabular-nums; }
+
+.modebar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 4px 0 14px; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--surface); }
+.seg button { font: 500 13.5px var(--f-body); color: var(--muted); background: none; border: 0; padding: 7px 14px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.seg button:focus-visible, .btn:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12.5px; color: var(--muted); margin-left: auto; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; border: 1.5px solid; }
+
+.stage { display: grid; grid-template-columns: minmax(0, 1fr) 390px; gap: 18px; align-items: start; }
+@media (max-width: 1040px) { .stage { grid-template-columns: 1fr; } }
+.diagram { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow-x: auto; }
+.diagram svg { display: block; width: 100%; min-width: 780px; height: auto; }
+
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px 20px;
+  position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px); max-height: calc(100vh - 24px); overflow: auto; min-width: 0; }
+@media (max-width: 1040px) { .panel { position: static; max-height: none; } }
+.panel .eyebrow { font: 500 11.5px var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.panel h3 { font-size: 20px; margin: 4px 0 10px; }
+.panel p { margin: 0 0 10px; }
+.panel .sec { margin-top: 14px; }
+.panel .sec > .lab { font: 600 11.5px var(--f-body); letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+.panel ul { margin: 0; padding-left: 18px; }
+.panel li { margin: 3px 0; }
+.files { display: flex; flex-wrap: wrap; gap: 6px; }
+.files code { font-size: 12px; }
+.why { border-left: 3px solid var(--accent); padding: 2px 0 2px 12px; }
+.chip { display: inline-block; font: 500 11px var(--f-mono); padding: 2px 8px; border-radius: 99px; border: 1px solid; }
+
+.stepper { display: grid; gap: 10px; }
+.stepper select { font: 14px var(--f-body); padding: 7px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); width: 100%; }
+.stepnav { display: flex; gap: 8px; align-items: center; }
+.btn { font: 500 13.5px var(--f-body); padding: 7px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.btn:disabled { opacity: 0.4; cursor: default; }
+.count { font: 500 12.5px var(--f-mono); color: var(--muted); margin-left: auto; font-variant-numeric: tabular-nums; }
+.dots { display: flex; gap: 4px; flex-wrap: wrap; }
+.dots button { width: 22px; height: 6px; border-radius: 3px; border: 0; background: var(--line); cursor: pointer; padding: 0; }
+.dots button.on { background: var(--accent); }
+.call { font-family: var(--f-mono); font-size: 12.5px; background: var(--band); border-radius: 8px; padding: 8px 10px; white-space: pre-wrap; word-break: break-word; margin: 6px 0 10px; }
+
+/* SVG */
+.band-label { font: 600 12px var(--f-display); letter-spacing: 0.06em; text-transform: uppercase; fill: var(--muted); }
+.band-sub { font: 400 11.5px var(--f-body); fill: var(--muted); }
+.node { cursor: pointer; transition: opacity .25s; }
+.node rect.box { stroke-width: 1.5; }
+.node .t { font: 600 13.5px var(--f-body); fill: var(--ink); }
+.node .s { font: 400 11.5px var(--f-body); fill: var(--muted); }
+.node:hover rect.box, .node:focus-visible rect.box { stroke-width: 2.5; }
+.node:focus { outline: none; }
+.node.sel rect.box { stroke-width: 3; }
+.node.lit rect.box { stroke: var(--accent) !important; stroke-width: 3; }
+.edge { fill: none; stroke: var(--muted); stroke-width: 1.3; opacity: 0.55; transition: opacity .25s, stroke .25s; }
+.edge.dash { stroke-dasharray: 5 4; }
+.edge.lit { stroke: var(--accent); opacity: 1; stroke-width: 2.4; }
+.elabel { font: 500 10.5px var(--f-mono); fill: var(--muted); transition: opacity .25s; }
+.elabel.lit { fill: var(--accent); }
+svg.focus .node:not(.lit):not(.sel) { opacity: var(--dim); }
+svg.focus .edge:not(.lit) { opacity: 0.08; }
+svg.focus .elabel:not(.lit) { opacity: 0.15; }
+.badge { font: 600 11px var(--f-mono); fill: var(--surface); }
+@media (prefers-reduced-motion: reduce) { .node, .edge, .elabel { transition: none; } }
+
+/* Choices ledger */
+.choices { margin-top: 40px; display: grid; gap: 14px; }
+.choices header { display: grid; gap: 6px; }
+.ledger { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 12px; }
+.choice { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; display: grid; gap: 8px; align-content: start; min-width: 0; }
+.choice h3 { font-size: 16.5px; }
+.choice p { margin: 0; }
+.choice .row { display: grid; grid-template-columns: 92px minmax(0,1fr); gap: 10px; font-size: 14px; }
+.choice .row > span:first-child { font: 600 11px var(--f-body); letter-spacing: .07em; text-transform: uppercase; color: var(--muted); padding-top: 3px; }
+.choice .src { font: 12px var(--f-mono); color: var(--muted); }
+.timeline { display: flex; flex-wrap: wrap; gap: 10px; }
+.timeline div { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; flex: 1 1 220px; min-width: 0; font-size: 14px; }
+.timeline b { font-family: var(--f-mono); font-weight: 500; color: var(--accent); }
+footer { margin-top: 36px; color: var(--muted); font-size: 13px; max-width: 80ch; }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <h1>How the MICCAI brain works</h1>
+    <p class="lede">From the parsed papers to a cited answer in Claude Code. Click any box to see what it does, which files hold it and why it was built that way, or switch to <b>Follow a query</b> to watch a question travel through the system step by step.</p>
+    <div class="facts">
+      <span><b>1,161</b> papers</span><span><b>33,341</b> chunks</span><span><b>2,560-d</b> Qwen3-Embedding-4B</span>
+      <span><b>8,764</b> concepts</span><span><b>1,335</b> datasets</span><span><b>6,829</b> similarity links</span>
+      <span><b>17</b> MCP tools</span><span>built <b>17 Nov 2026</b></span>
+    </div>
+  </header>
+
+  <div class="modebar">
+    <div class="seg" role="group" aria-label="Mode">
+      <button id="m-explore" aria-pressed="true">Explore the parts</button>
+      <button id="m-follow" aria-pressed="false">Follow a query</button>
+    </div>
+    <div class="legend" aria-label="Legend">
+      <span><i style="background:var(--py-soft);border-color:var(--py)"></i>Python on your machine</span>
+      <span><i style="background:var(--gpu-soft);border-color:var(--gpu)"></i>GPU server</span>
+      <span><i style="background:var(--llm-soft);border-color:var(--llm)"></i>LLM, build only</span>
+      <span><i style="background:var(--store-soft);border-color:var(--store)"></i>SQLite</span>
+      <span><i style="background:var(--agent-soft);border-color:var(--agent)"></i>Agent side</span>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="diagram"><svg id="svg" viewBox="0 0 1200 990" role="img" aria-label="MICCAI brain architecture diagram"></svg></div>
+    <aside class="panel" id="panel" aria-live="polite"></aside>
+  </div>
+
+  <section class="choices" aria-labelledby="ch-h">
+    <header>
+      <h2 id="ch-h">The choices behind it</h2>
+      <p class="lede">Each decision, the reason for it, what it costs, and the point at which it would be worth revisiting.</p>
+    </header>
+    <div class="ledger" id="ledger"></div>
+    <h2 style="margin-top:18px">How it got here</h2>
+    <div class="timeline">
+      <div><b>Core</b> · Core brain: chunking, embeddings, FTS5 + vector hybrid search with RRF, topic graph, CLI, MCP server, dashboard.</div>
+      <div><b>17 Nov</b> · Full Haiku 5.5 extraction ($1.49) and a rebuild on Qwen3-Embedding-4B (2,560-d), replacing the first 0.6B build.</div>
+      <div><b>Agents</b> · Agents: <code>explore.py</code> analytics (lift, gaps, bridges, claims), the <code>miccai-brain</code> skill, <code>.mcp.json</code>, keyword fallback, thread-safe server.</div>
+      <div><b>Tokens</b> · Cheaper queries: compact JSON, lean <code>get_paper</code>, <code>find_papers_about</code>, <code>paper_reviews</code>, token rules, <code>measure.py</code>.</div>
+    </div>
+  </section>
+
+  <footer>Source code: <a href="https://github.com/maystroh/miccai2026/tree/main/src/miccai_brain">src/miccai_brain</a>. Numbers come from the November 2026 build of the brain (1,161 papers, 33,341 chunks).</footer>
+</div>
+
+<script>
+const C = { py: ['--py','--py-soft'], gpu: ['--gpu','--gpu-soft'], llm: ['--llm','--llm-soft'], store: ['--store','--store-soft'], agent: ['--agent','--agent-soft'] };
+const KIND_LABEL = { py: 'Python on your machine', gpu: 'GPU server', llm: 'LLM, build time only', store: 'SQLite table', agent: 'Agent side' };
+
+const BANDS = [
+  { y: 14,  h: 246, label: 'Build', sub: 'python -m src.miccai_brain extract, then build · runs once, on your machine' },
+  { y: 276, h: 136, label: 'Storage', sub: 'reports/miccai_brain/brain.sqlite · one 538 MB file' },
+  { y: 428, h: 220, label: 'Query engine', sub: 'src/miccai_brain/search.py and explore.py · answers in-process' },
+  { y: 664, h: 314, label: 'Agent access', sub: 'Claude Code or Codex → MCP server over stdio' },
+];
+
+const W = 196, H = 62;
+const N = {
+  corpus:   { x: 24,  y: 64,  k: 'py',  t: 'Papers + reviews', s: 'parsed papers, tags, reviews' },
+  chunker:  { x: 284, y: 64,  k: 'py',  t: 'Chunker', s: '33,341 chunks' },
+  embed:    { x: 544, y: 64,  k: 'gpu', t: 'Qwen3-Embedding-4B', s: 'GPU server over SSH · 2,560-d' },
+  papervec: { x: 1000, y: 64, w: 176, k: 'py',  t: 'Paper vectors', s: '8 nearest neighbours each' },
+  haiku:    { x: 24,  y: 168, k: 'llm', t: 'Haiku 5.5 extraction', s: 'OpenRouter · once · $1.49' },
+  concepts: { x: 284, y: 168, k: 'py',  t: 'Concepts + datasets', s: 'tags, keywords, aliases, stoplist' },
+  embcache: { x: 804, y: 168, w: 176, k: 'store', t: 'Embedding cache', s: 'brain.embcache.sqlite' },
+
+  t_claims:   { x: 24,  y: 330, w: 176, k: 'store', t: 'paper_claims', s: '5,076 claims + FTS' },
+  t_concepts: { x: 214, y: 330, w: 176, k: 'store', t: 'paper_concepts', s: '+ paper_datasets' },
+  t_fts:      { x: 404, y: 330, w: 176, k: 'store', t: 'chunks_fts', s: 'FTS5 keyword index' },
+  t_chunks:   { x: 594, y: 330, w: 176, k: 'store', t: 'chunks', s: 'text + float32 vector' },
+  t_papers:   { x: 798, y: 330, w: 176, k: 'store', t: 'papers', s: 'metadata + paper vector' },
+  t_edges:    { x: 988, y: 330, w: 176, k: 'store', t: 'paper_edges', s: '6,829 similarity links' },
+
+  explorer: { x: 24,  y: 520, w: 236, k: 'py',  t: 'Explorer', s: 'lift · gaps · themes · about=' },
+  bm25:     { x: 404, y: 476, w: 176, k: 'py',  t: 'Keyword search', s: 'FTS5 BM25 · title ×4' },
+  vector:   { x: 594, y: 476, w: 176, k: 'py',  t: 'Vector search', s: 'in-memory matrix · cosine' },
+  rrf:      { x: 499, y: 566, w: 176, k: 'py',  t: 'Rank fusion (RRF)', s: 'Σ 1 / (60 + rank)' },
+  qembed:   { x: 798, y: 476, w: 176, k: 'gpu', t: 'Query embedder', s: 'same model, query mode' },
+  dash:     { x: 988, y: 520, w: 176, k: 'py',  t: 'Dashboard', s: 'brain.html · graph.py' },
+
+  guide:    { x: 254, y: 800, w: 176, k: 'py', t: 'brain_guide', s: 'map of every tool' },
+  mcp:      { x: 499, y: 800, w: 176, k: 'py',  t: 'MCP server', s: '17 tools · one-line JSON' },
+  skill:    { x: 760, y: 704, k: 'agent', t: 'Skills + commands', s: 'miccai-brain · miccai-ideas' },
+  client:   { x: 760, y: 800, k: 'agent', t: 'Claude Code / Codex', s: 'reads skills, calls tools' },
+  advisor:  { x: 760, y: 900, k: 'agent', t: 'miccai-advisor agent', s: 'Opus · adversarial review' },
+  user:     { x: 1000, y: 800, w: 176, k: 'agent', t: 'You', s: 'a question in plain English' },
+  answer:   { x: 1000, y: 900, w: 176, k: 'agent', t: 'Cited answer', s: '[paper_id] Title + counts' },
+};
+for (const id in N) { N[id].id = id; N[id].w = N[id].w || W; N[id].h = H; }
+
+// [from, to, label?, dashed?]
+const E = [
+  ['corpus','chunker'], ['chunker','embed','text'], ['embed','papervec','vectors'],
+  ['corpus','haiku'], ['haiku','concepts'], ['corpus','concepts'], ['embed','embcache','sha1 → vector', true],
+  ['haiku','t_claims'], ['concepts','t_concepts'], ['embed','t_fts'], ['embed','t_chunks'],
+  ['papervec','t_papers'], ['papervec','t_edges'],
+  ['t_fts','bm25'], ['t_chunks','vector'], ['qembed','vector'], ['bm25','rrf'], ['vector','rrf'],
+  ['t_concepts','explorer'], ['t_claims','explorer'], ['t_edges','dash'],
+  ['user','client'], ['skill','client','instructions', true], ['client','advisor', '/advisor', true],
+  ['client','mcp'], ['advisor','mcp'], ['mcp','rrf','search_papers'], ['mcp','explorer'], ['mcp','guide'],
+  ['client','answer'], ['answer','user'],
+];
+
+const D = {
+  corpus: {
+    what: "<code>load_papers()</code> walks <code>Published_papers/&lt;modality&gt;/&lt;paper_id&gt;/</code>. From <code>metadata.json</code> it reads the title, authors, abstract and the MICCAI Body, Applications and Machine Learning tags. From <code>paper.md</code> (the LlamaCloud parse) it takes the full text and the authors' keyword line. <code>deduplication_map.csv</code> decides topics: a paper belongs to every modality folder that lists it. <code>Published_reviews/*/reviews.csv</code> adds up to five reviewers (strengths, weaknesses, rating), the rebuttal, the meta-review and the final decision.",
+    nums: ['1,161 papers with metadata', 'Topics = modality folders (MRI, CT-XRay, ultrasounds, Histology, EHR, …)'],
+    files: ['src/miccai_brain/corpus.py'],
+    why: "The folder layout was already the source of truth after the PDF parsing work, so the brain reads it as it is. No import step, and a re-parse of one paper is picked up by the next build."
+  },
+  chunker: {
+    what: "Each paper becomes several chunks of three kinds. <b>abstract</b>: title plus abstract, one per paper. <b>body</b>: <code>paper.md</code> with comments, references, the Open Access watermark, image links and HTML tags removed, then split at headings. Sections under 900 characters merge forward; longer ones are cut into windows of 1,800 characters on paragraph boundaries, overlapping by 200. <b>review</b>: one chunk per reviewer, plus the rebuttal and the meta-review.",
+    nums: ['1,161 abstract chunks', '26,380 body chunks', '5,800 review chunks'],
+    files: ['src/miccai_brain/chunking.py', 'src/miccai_brain/build.py'],
+    why: "One vector for a whole paper blurs its eight pages together. Section-sized chunks let a question land on the paragraph that answers it, and the overlap keeps a sentence whole even when a window cuts through it. Reviews are their own kind, so they only enter a search when you ask for them."
+  },
+  embed: {
+    what: "<code>SshEmbedder</code> opens one SSH session to the GPU server and starts <code>server_embed.py</code>. They talk in JSON lines: <code>{\"texts\": [...], \"query\": false}</code> in, <code>{\"vectors\": base64 float16, \"shape\": [n, 2560]}</code> out, 64 texts per request. Back on the PC, vectors become float32 and are scaled to length 1, so a dot product is a cosine.",
+    nums: ['Model: Qwen/Qwen3-Embedding-4B on the RTX 5090', '2,560 numbers per chunk', 'About 31 minutes for all 33,341 chunks'],
+    files: ['src/miccai_brain/embed.py', 'server: server_embed.py (JSON lines on stdin/stdout)', '.env: MICCAI_BRAIN_EMBEDDER, MICCAI_BRAIN_SSH'],
+    why: "The model runs where the GPU is, and SSH avoids exposing an HTTP port. float16 on the wire halves the transfer. The embedder is one line in <code>.env</code>: sentence-transformers, Ollama, any OpenAI-compatible server, or a hash embedder for tests. The first build used the 0.6B model (1,024-d); the brain was rebuilt on 4B on 17 November."
+  },
+  papervec: {
+    what: "Each paper gets one vector: 0.6 × its title-and-abstract vector plus 0.4 × the mean of its body vectors, scaled to length 1. All paper vectors are compared at once (a 1,161 × 1,161 cosine matrix), and each paper keeps its 8 nearest neighbours. A link is stored once per pair.",
+    nums: ['6,829 links', 'Similarity 0.49 to 0.87, median 0.68'],
+    files: ['src/miccai_brain/build.py'],
+    why: "The abstract says what the paper is about, so it weighs more; the body adds method and dataset detail. Eight neighbours keep the graph readable and give <code>related_papers</code> something useful to return."
+  },
+  haiku: {
+    what: "For each paper, Claude Haiku 5.5 on OpenRouter reads the title, modalities, author keywords, abstract and the first 24,000 characters of the cleaned text. It returns JSON with tasks, methods, anatomy, metrics, datasets (name, public or not, train or eval), contributions and limitations. Four requests run in parallel, and the run stops starting new papers once <code>--max-cost</code> is reached (default $5).",
+    nums: ['1,161 papers, 0 failures', '$1.49 in total, about $0.0013 a paper', 'Cached in reports/miccai_brain/llm/&lt;paper_id&gt;.json'],
+    files: ['src/miccai_brain/extract_llm.py', '.env: OPENROUTER_API_KEY'],
+    why: "Tags and author keywords miss what a paper actually does. One cheap pass at build time fills in tasks and methods, and its cache is keyed by model and prompt version, so rebuilds never call it again. No LLM runs at query time. It is a paid run, so it only happens when you ask for it."
+  },
+  concepts: {
+    what: "Concepts come from the MICCAI tags, the authors' keyword line and Haiku's tasks, methods, anatomy and metrics. They are lowercased and mapped through <code>concept_aliases.csv</code> (lora → low-rank adaptation). Generic building blocks in <code>concept_stoplist.csv</code> (u-net, transformer, vit, cnn, …) are dropped. Spellings that differ only by hyphens, spaces or a plural merge into the form most papers use, and each concept gets the kind most papers give it. Datasets come from the regex list in <code>datasets.csv</code> (matched in abstract and body) plus the public datasets Haiku names.",
+    nums: ['8,764 distinct concepts: 3,110 method, 2,444 task, 1,887 keyword, 1,014 metric, 265 anatomy, 50 MICCAI tags', '1,335 datasets, 2,719 paper–dataset links'],
+    files: ['src/miccai_brain/extract.py', 'reports/miccai_brain/inputs/concept_aliases.csv', 'reports/miccai_brain/inputs/concept_stoplist.csv', 'reports/miccai_brain/inputs/datasets.csv'],
+    why: "A concept node is only useful if it separates papers. U-Net would link almost everything, and \"state-space models\" next to \"state space model\" would split one idea in two."
+  },
+  embcache: {
+    what: "Every chunk vector is stored under <code>sha1(embedder spec + text)</code> in its own file and committed after each batch. A rebuild looks up all hashes first and embeds only the text that changed. The brain itself is written to <code>brain.sqlite.building</code> and swapped in with <code>os.replace</code> once everything succeeded.",
+    nums: ['565 MB', 'Last rebuild, with every vector cached: 81.5 s'],
+    files: ['src/miccai_brain/store.py', 'src/miccai_brain/build.py'],
+    why: "A failed or interrupted build never damages the live index, and a half-finished embedding run keeps its progress. Changing the model changes the spec, so old vectors are never mixed with new ones."
+  },
+  t_papers: {
+    what: "One row per paper: title, URLs, authors, abstract, MICCAI tags, modalities, decision, folder, and the paper vector as a float32 BLOB. <code>paper_modalities</code> maps each paper to each of its topics.",
+    nums: ['1,161 rows'], files: ['src/miccai_brain/store.py'],
+    why: "Paper metadata, vectors and topic membership sit next to each other, so a filter by topic is a plain SQL join."
+  },
+  t_chunks: {
+    what: "<code>id, paper_id, kind, section, text, hash, vector</code>. The vector is the raw bytes of 2,560 float32 numbers (10,240 bytes). <code>numpy.frombuffer</code> turns it back into an array without copying.",
+    nums: ['33,341 rows', 'About 341 MB of vectors'], files: ['src/miccai_brain/store.py'],
+    why: "Text and vector share a row id with the keyword index, so both search halves point at the same chunk."
+  },
+  t_fts: {
+    what: "An FTS5 virtual table over <code>(title, section, text)</code> with the porter stemmer and unicode61 tokenizer. Its rowid is the chunk id. SQLite ships FTS5 and its BM25 ranking function, so nothing else is installed.",
+    nums: ['33,341 indexed chunks'], files: ['src/miccai_brain/store.py'],
+    why: "Keyword search lives in the same file as everything else, with no separate search engine to run."
+  },
+  t_concepts: {
+    what: "<code>paper_concepts(paper_id, concept, kind)</code> and <code>paper_datasets(paper_id, dataset, mentions)</code>: the edges between papers and the concept and dataset nodes of the graph.",
+    nums: ['Kinds: task, method, anatomy, metric, keyword, body, application, ml'], files: ['src/miccai_brain/store.py', 'src/miccai_brain/build.py'],
+    why: "Every graph question (what goes with what, which pairs are missing) is a count over these two tables."
+  },
+  t_edges: {
+    what: "<code>paper_edges(src, dst, weight)</code>: the similarity links, weight = cosine of the two paper vectors.",
+    nums: ['6,829 rows'], files: ['src/miccai_brain/store.py'],
+    why: "Precomputed once at build, so <code>related_papers</code> and the dashboard need no embedding at all."
+  },
+  t_claims: {
+    what: "<code>paper_claims(paper_id, kind, text)</code> with an FTS5 index <code>claims_fts</code>: Haiku's contributions and limitations, filled from the cache at build time (or on first use for an older brain).",
+    nums: ['3,375 contributions', '1,701 limitations'], files: ['src/miccai_brain/explore.py'],
+    why: "The authors' own limitations are the cheapest evidence of open problems, so they are queryable on their own."
+  },
+  qembed: {
+    what: "A question has to become a vector in the same space as the chunks. <code>Brain</code> uses the embedder recorded in the database (<code>ssh:Qwen/Qwen3-Embedding-4B</code>) unless <code>MICCAI_BRAIN_QUERY_EMBEDDER</code> names another compatible one, such as the same model run locally. The query is embedded with <code>\"query\": true</code>: Qwen3 expects an instruction on queries and not on documents, and the server adds the model's own query prompt. The SSH session opens on the first semantic query and stays open in the MCP server.",
+    nums: ['One SSH round trip per question'], files: ['src/miccai_brain/search.py', 'src/miccai_brain/embed.py'],
+    why: "Queries and documents must come from the same model. If the GPU server cannot be reached, hybrid search keeps the keyword half and says so in a warning instead of failing."
+  },
+  bm25: {
+    what: "The question is split into words (letters, digits, hyphens), stopwords are dropped, and each word is quoted and joined with OR for an FTS5 <code>MATCH</code>. The SQL keeps only the requested kinds (abstract and body, plus review on request) and the requested topic, then ranks with <code>bm25(chunks_fts, 4.0, 2.0, 1.0)</code>: a hit in the title counts 4×, in the section name 2×, in the text 1×. The top 400 chunks go to fusion.",
+    nums: ['400 chunks per query'], files: ['src/miccai_brain/search.py'],
+    why: "Embeddings are weakest on exact names: BraTS, QSM, MAMA-MIA, a metric or an acronym. The topic filter runs before the LIMIT so busier topics cannot crowd the matches out."
+  },
+  vector: {
+    what: "On the first semantic query, every chunk vector is loaded into one numpy matrix and kept in memory. A search is one matrix product: <code>sims = matrix @ query_vector</code>. Since all vectors have length 1, that is the cosine for all 33,341 chunks. The scores are sorted and the top 400 chunks of the allowed kinds and topic go to fusion.",
+    nums: ['Matrix: 33,341 × 2,560 float32, about 341 MB', 'About 10 ms for the product and the sort in a numpy test of the same size'],
+    files: ['src/miccai_brain/search.py'],
+    why: "This is exact search: every chunk is scored, so nothing is missed by an approximate index. At this size a brute-force scan is already fast. It finds papers that say the same thing in other words (\"incomplete modalities\", \"missing sequences\")."
+  },
+  rrf: {
+    what: "Each list is turned into a ranking of papers, using each paper's first (best) chunk. A paper's score is the sum of <code>1 / (60 + rank)</code> over the lists it appears in. A paper first in both lists scores 2/61 ≈ 0.0328; a paper found by one list scores at most 1/61 ≈ 0.0164. The best chunk gives a 240-character snippet around the first query word. <code>search_papers</code> returns the top 10 by default.",
+    nums: ['k = 60', 'Modes: hybrid (default), keyword, vector'], files: ['src/miccai_brain/search.py'],
+    why: "BM25 scores and cosines live on different scales. RRF only uses ranks, so there are no weights to tune, and papers that both methods agree on rise to the top."
+  },
+  explorer: {
+    what: "Read-only analytics over the tables, with no embedder and no paid model. <b>vocabulary</b> counts names per kind. <b>neighbors</b> ranks what co-occurs by lift (observed ÷ expected). <b>coverage_matrix</b> counts papers for every pair of two kinds. <b>find_gaps</b> keeps pairs that are each common, rarely together, and close in embedding space, scored max(closeness, 0) × log(1 + expected). <b>bridge_papers</b> finds papers nearest the midpoint of A and B. <b>limitation_themes</b> and <b>reviewer_weaknesses</b> match the authors' limitations and the reviewers' Weaknesses sections against regex themes (novelty, baselines, small data, ablation, statistics, …) and report shares and quotes. <b>find_papers_about</b> filters by subject: a comma means AND, | separates synonyms.",
+    nums: ['12 reviewer themes, 16 limitation themes'], files: ['src/miccai_brain/explore.py'],
+    why: "Most research questions are counts over the graph, not similarity. For gaps and bridges the paper vectors are centred on the corpus mean first: all medical-imaging papers point roughly the same way, so raw cosines are uniformly high and do not separate related from unrelated work."
+  },
+  dash: {
+    what: "<code>graph.py</code> exports papers, concepts used by at least 2 papers, datasets and similarity links into one JSON blob and inlines it into <code>brain.html</code>, a self-contained page with the force graph per topic.",
+    nums: ['About 1.8 MB'], files: ['src/miccai_brain/graph.py', 'src/miccai_brain/dashboard_template.html', 'reports/miccai_brain/brain.html'],
+    why: "A way for people to browse the same graph without an agent or a terminal."
+  },
+  user: {
+    what: "You ask a question in Claude Code or Codex, for example \"Which MRI papers handle missing sequences?\" or \"What do reviewers criticise in prostate MRI papers?\"",
+    nums: [], files: [], why: "Nothing to learn: the skill decides which tools to call."
+  },
+  client: {
+    what: "Claude Code (or Codex), opened in the miccai2026 folder. It starts the MCP server from <code>.mcp.json</code> and loads the skills. It decides which tools to call, reads their JSON and writes the answer.",
+    nums: [], files: ['.mcp.json', '.claude/skills/', '.claude/commands/', '.claude/agents/'],
+    why: "The brain stays a plain local tool server; any MCP client can use it, and the same CLI works when no agent is involved."
+  },
+  skill: {
+    what: "<b>miccai-brain</b> loads when a question is about MICCAI 2026 papers, methods, datasets or gaps. It says how to answer: search with 2 to 3 phrasings, scope by topic, open the top papers with <code>get_paper</code>, cite every claim as <code>[paper_id] Title</code> with how many papers support it. It also carries the token budget. <b>miccai-ideas</b> runs a step-by-step idea hunt and saves the trail in <code>runs/&lt;date&gt;-&lt;slug&gt;/</code>. <b>/brain-help</b> shows the tool guide; <b>/advisor</b> sends a plan to the reviewer agent.",
+    nums: [], files: ['.claude/skills/miccai-brain/SKILL.md', '.claude/skills/miccai-ideas/SKILL.md', '.claude/commands/brain-help.md', '.claude/commands/advisor.md'],
+    why: "The tools return evidence; the skill turns that into a habit of checking and citing, so answers are grounded and cheap."
+  },
+  advisor: {
+    what: "A sub-agent on Opus at high effort with read-only brain tools. Given an idea file, it restates the claim, pulls the reviewer themes that hit the most papers on that subject, searches for a MICCAI 2026 paper that already does it, attacks the baseline and the data, and writes <code>&lt;idea&gt;.review.md</code> with a verdict: proceed, revise or drop.",
+    nums: [], files: ['.claude/agents/miccai-advisor.md'],
+    why: "An idea gets attacked with the criticisms real MICCAI reviewers wrote, before months go into it."
+  },
+  mcp: {
+    what: "A FastMCP server over stdio, started by <code>python -m src.miccai_brain serve</code>. It exposes 17 tools in five groups: Find, Map, Gaps, Problems and Help. The client receives server instructions with the rules: cite paper_ids, summary tools first, <code>about=</code> rather than <code>concept=</code> for a subject, at most 3 <code>get_paper</code> calls. Every result passes through <code>compact()</code>: one line of JSON, empty fields dropped, floats rounded to 3 places. One SQLite connection is shared behind a lock, because the MCP runtime runs tools on worker threads.",
+    nums: ['17 tools: 174k → 68.5k characters of output (−61%), measured on the real brain'], files: ['src/miccai_brain/mcp_server.py', 'src/miccai_brain/measure.py'],
+    why: "Each character a tool returns is paid for in the agent's context. The MCP default sent indented JSON and every list twice, so compact output was the biggest single saving."
+  },
+  guide: {
+    what: "<code>brain_guide</code> returns one markdown page: every tool with what it answers and an example question, the concept kinds, typical tool sequences and notes. The CLI <code>guide</code> command and <code>/brain-help</code> use the same source.",
+    nums: [], files: ['src/miccai_brain/guide.py'],
+    why: "An agent can learn the whole toolbox in one cheap call instead of guessing."
+  },
+  answer: {
+    what: "The agent answers with <code>[paper_id] Title</code> after each claim, says how many papers support each statement, keeps what a paper reports apart from its own synthesis, and says so when the brain has nothing. The brain covers MICCAI 2026 only, so an absent combination may still exist elsewhere.",
+    nums: [], files: ['.claude/skills/miccai-brain/SKILL.md'],
+    why: "Counts come from LLM extraction and tags, so the skill asks the agent to open a few papers before relying on a number."
+  },
+};
+
+const SCEN = [
+  { id: 'search', name: 'Which MRI papers handle missing sequences?', steps: [
+    { n: ['user','client'], e: [['user','client']], h: 'You ask the question', b: 'In Claude Code, in the miccai2026 folder. Nothing has run yet.' },
+    { n: ['skill','client'], e: [['skill','client']], h: 'The miccai-brain skill loads', b: 'Its description matches a question about MICCAI 2026 papers. It tells the agent to search with two or three phrasings, scope by topic, open the top hits and cite paper ids.' },
+    { n: ['client','mcp'], e: [['client','mcp']], h: 'The agent calls search_papers', b: 'Over stdio, to the MCP server that Claude Code started from .mcp.json.', call: 'search_papers(query="missing MRI sequences", modality="MRI")' },
+    { n: ['mcp','rrf','bm25','t_fts'], e: [['mcp','rrf'],['t_fts','bm25']], h: 'Keyword half: BM25 over FTS5', b: 'The query becomes "missing" OR "MRI" OR "sequences". SQLite ranks matching abstract and body chunks of MRI papers, title hits ×4, and keeps 400.' },
+    { n: ['qembed','vector'], e: [['qembed','vector']], h: 'The question becomes a vector', b: 'Sent over the open SSH session to Qwen3-Embedding-4B in query mode. 2,560 numbers come back as float16 and are normalised.' },
+    { n: ['vector','t_chunks'], e: [['t_chunks','vector']], h: 'Semantic half: one matrix product', b: 'The 33,341 × 2,560 chunk matrix (loaded once, about 341 MB) times the query vector gives every cosine at once. Top 400 MRI chunks are kept. This also finds "incomplete modalities" and "absent contrasts".' },
+    { n: ['bm25','vector','rrf'], e: [['bm25','rrf'],['vector','rrf']], h: 'Reciprocal rank fusion', b: 'Each list ranks papers by their best chunk; score = 1/(60 + rank) summed over both lists. Papers both halves agree on come first. Each hit carries the best passage as a 240-character snippet.' },
+    { n: ['rrf','mcp','client'], e: [['mcp','rrf'],['client','mcp']], h: 'One line of JSON back to the agent', b: '{"hits":[{paper_id, title, score, modalities, snippet, section, kind}, …]} with empty fields dropped. If the GPU server had been down, the hits would be keyword-only and a "warning" field would say so.' },
+    { n: ['client','mcp','t_papers','t_concepts','t_claims'], e: [['client','mcp']], h: 'Open the top papers', b: 'At most three get_paper calls. Each returns metadata, concepts grouped by kind, dataset names and Haiku\'s contributions and limitations, without the body or reviews.', call: 'get_paper(paper_id="<top hit>")' },
+    { n: ['client','answer','user'], e: [['client','answer'],['answer','user']], h: 'A cited answer', b: 'Each statement carries [paper_id] Title and how many papers back it, with the agent\'s synthesis kept apart from what the papers report.' },
+  ]},
+  { id: 'reviews', name: 'What do reviewers criticise in prostate MRI papers?', steps: [
+    { n: ['user','client','skill'], e: [['user','client'],['skill','client']], h: 'You ask; the skill sets the budget', b: 'The token rules say: a summary tool first, and filter a subject with about= rather than concept=, because the concept "prostate" also matches benchmarks that include one prostate dataset.' },
+    { n: ['client','mcp','explorer'], e: [['client','mcp'],['mcp','explorer']], h: 'One summary call', b: 'about= keeps papers whose title or abstract contains "prostate" AND one of "MRI", "magnetic resonance" or "mpMRI".', call: 'reviewer_weaknesses(about="prostate, MRI|magnetic resonance|mpMRI")' },
+    { n: ['explorer','t_papers','t_chunks'], e: [], h: 'Read the reviews of those papers', b: 'For each matching paper, the review chunks are read and only their Weaknesses part is kept. No embedding and no GPU are involved.' },
+    { n: ['explorer'], e: [], h: 'Count themes', b: 'Each weakness is matched against 12 regex themes (limited novelty, missing baselines, small or single-centre data, ablation, statistics, clarity, …). The result is the share of reviewed papers hit by each theme, short quotes, and the papers counted.' },
+    { n: ['client','mcp','explorer'], e: [['client','mcp'],['mcp','explorer']], h: 'Spot-check two or three papers', b: 'paper_reviews returns each reviewer\'s rating and weaknesses, cut to 1,200 characters, plus the start of the meta-review.', call: 'paper_reviews(paper_ids=["…", "…"])' },
+    { n: ['client','answer','user'], e: [['client','answer'],['answer','user']], h: 'Themes with shares and quotes', b: 'On the subject we measured, this question used to return about 273k characters (~68k tokens); after the token-saving changes it is about 44k characters (~11k tokens).' },
+  ]},
+  { id: 'gaps', name: 'Find an under-explored idea in ultrasound', steps: [
+    { n: ['user','client','skill'], e: [['user','client'],['skill','client']], h: 'The miccai-ideas skill takes over', b: 'It works one step at a time and writes plan.md, log.md and evidence-map.md in runs/<date>-<slug>/ as it goes.' },
+    { n: ['client','mcp','explorer','t_concepts'], e: [['client','mcp'],['mcp','explorer'],['t_concepts','explorer']], h: 'Map the area', b: 'topic_overview and vocabulary count tasks, methods and datasets in the ultrasound topic straight from paper_concepts.', call: 'topic_overview(modality="ultrasounds")' },
+    { n: ['explorer','t_concepts','t_papers'], e: [['t_concepts','explorer']], h: 'Find white space', b: 'For each method × task pair: both common, together in at most one paper, and their papers close in centred embedding space. Score = closeness × log(1 + expected co-occurrence).', call: 'find_gaps(kind_a="method", kind_b="task", modality="ultrasounds")' },
+    { n: ['mcp','rrf','bm25','vector'], e: [['mcp','rrf'],['bm25','rrf'],['vector','rrf']], h: 'Try to kill each candidate', b: 'search_papers for the combination in plain words, with reviews included. A gap is only a candidate until search finds nobody doing it.' },
+    { n: ['explorer','t_claims'], e: [['t_claims','explorer']], h: 'Prior work and open problems', b: 'bridge_papers lists the papers nearest the midpoint of A and B; limitation_themes shows what authors in the area admit they left open.' },
+    { n: ['client','advisor','mcp'], e: [['client','advisor'],['advisor','mcp']], h: 'Adversarial review', b: '/advisor sends the written idea to the Opus reviewer agent, which attacks it with real reviewer weaknesses and returns proceed, revise or drop.' },
+    { n: ['client','answer','user'], e: [['client','answer'],['answer','user']], h: 'A shortlist with its trail', b: 'Ideas ranked by evidence and feasibility, each with counts, citations and its review. Novelty outside MICCAI is marked as not checked.' },
+  ]},
+];
+
+const CHOICES = [
+  { t: 'One SQLite file, not a vector database',
+    why: 'The corpus is small: 33,341 chunks × 2,560 floats is about 341 MB, which fits in memory, and a brute-force cosine over all of it takes about 10 ms. FTS5 gives BM25 in the same file, the graph is ordinary tables, and the whole brain is one file to copy or back up, with no service to run.',
+    cost: 'Every process that searches loads its own copy of the matrix, and query time grows linearly with the corpus.',
+    when: 'Several years of MICCAI, or many more chunks per paper. sqlite-vec would keep everything in one file; Qdrant would add approximate search as a separate service.',
+    src: 'store.py · search.py' },
+  { t: 'Hybrid keyword + vector search, fused by rank',
+    why: 'Keywords catch exact names (BraTS, QSM, a metric); vectors catch paraphrases. RRF uses ranks only, so the two scales never need calibrating.',
+    cost: 'Two searches per query, and the vector half needs the GPU server.',
+    when: 'If answers start missing obvious papers, a reranker on the top 50 would be the next step.',
+    src: 'search.py' },
+  { t: 'Our own GPU for embeddings, over SSH',
+    why: 'No per-token API bill and the text stays on our machines. SSH needs no open HTTP port, and float16 on the wire halves the transfer.',
+    cost: 'Semantic search depends on the server being reachable from your machine.',
+    when: 'For offline use, set MICCAI_BRAIN_QUERY_EMBEDDER to the same model run locally.',
+    src: 'embed.py' },
+  { t: 'Exact embeddings cached by text hash',
+    why: 'A rebuild only embeds changed text (the last full rebuild took 81.5 s), and the cache lives in its own file, written batch by batch.',
+    cost: 'A second 565 MB file.',
+    when: 'Never needs clearing; a model change produces new keys automatically.',
+    src: 'store.py · build.py' },
+  { t: 'Safe rebuilds',
+    why: 'The new brain is written to brain.sqlite.building and swapped in with os.replace only when everything succeeded, so the live brain is never half-built.',
+    cost: 'Needs space for two copies during a build.',
+    when: 'No reason to change.',
+    src: 'build.py' },
+  { t: 'Chunks by section, reviews kept apart',
+    why: '1,800-character windows with 200 overlap follow the paper\'s own headings. Reviews are a separate kind, so they never push papers aside unless include_reviews is set.',
+    cost: 'Tables and figures only survive as far as the parsed markdown kept them.',
+    when: 'If answers need table values, chunk tables separately.',
+    src: 'chunking.py' },
+  { t: 'An LLM only at build time',
+    why: 'Haiku 5.5 read every paper once for $1.49, cached by model and prompt version. Queries never call a paid model, so they are free and repeatable.',
+    cost: 'Concept counts inherit Haiku\'s mistakes, so the skill asks agents to spot-check.',
+    when: 'Re-extract only with a new prompt version or model, and only when you ask for it.',
+    src: 'extract_llm.py' },
+  { t: 'Concept hygiene',
+    why: 'A stoplist removes building blocks that would link everything (U-Net, transformer), aliases merge synonyms, spelling variants fold together, and each concept gets one kind by majority.',
+    cost: 'The stoplist and alias lists are maintained by hand.',
+    when: 'Add a row to the CSV whenever a junk concept shows up in the graph.',
+    src: 'extract.py · inputs/*.csv' },
+  { t: 'Centred vectors for gaps and bridges',
+    why: 'All medical-imaging papers point roughly the same way, so raw cosines are uniformly high. Subtracting the corpus mean makes closeness mean something.',
+    cost: 'Closeness values are relative to this corpus only.',
+    when: 'Recompute whenever the corpus changes; it is done on load.',
+    src: 'explore.py' },
+  { t: 'Degrade instead of failing',
+    why: 'If the GPU server is unreachable, hybrid search returns the keyword results with a warning. Every graph tool works offline.',
+    cost: 'A keyword-only answer can miss paraphrases; the warning tells the agent.',
+    when: 'No reason to change.',
+    src: 'search.py · mcp_server.py' },
+  { t: 'Tools priced in tokens',
+    why: 'One-line JSON instead of the MCP default (indented, every list sent twice), a lean get_paper, about= for subjects, and paper_reviews for weaknesses only. 17 tools went from 174k to 68.5k characters of output; a subject reviewer question from 273k to 44k.',
+    cost: 'Agents get less per call and must ask for more on purpose.',
+    when: 'Run measure.py before and after any tool change.',
+    src: 'mcp_server.py · measure.py' },
+  { t: 'A local MCP server plus skills',
+    why: 'The same tools serve Claude Code, Codex and the CLI. Skills carry the method (search, open, cite; or the step-by-step idea hunt), so the server stays simple.',
+    cost: 'Skills have to be copied again to ~/.claude and ~/.agents when they change in the repo.',
+    when: 'Package them as a plugin if more people start using the brain.',
+    src: '.mcp.json · .claude/' },
+];
+
+/* ---------- render diagram ---------- */
+const NS = 'http://www.w3.org/2000/svg';
+const svg = document.getElementById('svg');
+const el = (tag, attrs = {}, parent = svg) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent.appendChild(e); return e; };
+const cssv = name => `var(${name})`;
+
+const defs = el('defs');
+['muted','accent'].forEach(c => {
+  const m = el('marker', { id: 'ar-' + c, viewBox: '0 0 10 10', refX: '9', refY: '5', markerWidth: '7', markerHeight: '7', orient: 'auto-start-reverse' }, defs);
+  el('path', { d: 'M0,0 L10,5 L0,10 z', fill: cssv('--' + c) }, m);
+});
+
+BANDS.forEach(b => {
+  el('rect', { x: 8, y: b.y, width: 1184, height: b.h, rx: 12, fill: cssv('--band') });
+  el('text', { x: 24, y: b.y + 24, class: 'band-label' }).textContent = b.label;
+  const s = el('text', { x: 24 + b.label.length * 9.6 + 14, y: b.y + 24, class: 'band-sub' }); s.textContent = b.sub;
+});
+
+function anchor(n, side) {
+  const cx = n.x + n.w / 2, cy = n.y + n.h / 2;
+  return { l: [n.x, cy], r: [n.x + n.w, cy], t: [cx, n.y], b: [cx, n.y + n.h] }[side];
+}
+function route(a, b) {
+  const dx = (b.x + b.w / 2) - (a.x + a.w / 2), dy = (b.y + b.h / 2) - (a.y + a.h / 2);
+  let s, t;
+  if (Math.abs(dy) < 40) { s = dx > 0 ? 'r' : 'l'; t = dx > 0 ? 'l' : 'r'; }
+  else if (Math.abs(dx) > a.w + 20 && Math.abs(dy) < 130) { s = dx > 0 ? 'r' : 'l'; t = dx > 0 ? 'l' : 'r'; }
+  else { s = dy > 0 ? 'b' : 't'; t = dy > 0 ? 't' : 'b'; }
+  const p = anchor(a, s), q = anchor(b, t);
+  const horiz = s === 'r' || s === 'l';
+  const k = horiz ? Math.max(30, Math.abs(q[0] - p[0]) / 2) : Math.max(24, Math.abs(q[1] - p[1]) / 2);
+  const c1 = horiz ? [p[0] + (s === 'r' ? k : -k), p[1]] : [p[0], p[1] + (s === 'b' ? k : -k)];
+  const c2 = horiz ? [q[0] + (t === 'l' ? -k : k), q[1]] : [q[0], q[1] + (t === 't' ? -k : k)];
+  return { d: `M${p[0]},${p[1]} C${c1[0]},${c1[1]} ${c2[0]},${c2[1]} ${q[0]},${q[1]}`, mid: [(p[0] + 3 * c1[0] + 3 * c2[0] + q[0]) / 8, (p[1] + 3 * c1[1] + 3 * c2[1] + q[1]) / 8] };
+}
+
+const edgeEls = {};
+const gE = el('g');
+E.forEach(([f, t, label, dashed]) => {
+  const r = route(N[f], N[t]);
+  const p = el('path', { d: r.d, class: 'edge' + (dashed ? ' dash' : ''), 'marker-end': 'url(#ar-muted)' }, gE);
+  let lab = null;
+  if (label) {
+    lab = el('text', { x: r.mid[0] + 6, y: r.mid[1] - 5, class: 'elabel' }, gE);
+    lab.textContent = label;
+  }
+  edgeEls[f + '>' + t] = { p, lab };
+});
+
+const nodeEls = {};
+const gN = el('g');
+Object.values(N).forEach(n => {
+  const g = el('g', { class: 'node', tabindex: '0', role: 'button', 'aria-label': n.t + ': ' + n.s, 'data-id': n.id }, gN);
+  const [stroke, fill] = C[n.k];
+  el('rect', { class: 'box', x: n.x, y: n.y, width: n.w, height: n.h, rx: n.k === 'store' ? 4 : 10, fill: cssv(fill), stroke: cssv(stroke) }, g);
+  if (n.k === 'store') el('rect', { x: n.x, y: n.y, width: n.w, height: 5, fill: cssv(stroke) }, g);
+  const t = el('text', { x: n.x + 12, y: n.y + 26, class: 't' + (n.id.startsWith('t_') ? ' mono' : '') }, g); t.textContent = n.t;
+  if (n.id.startsWith('t_')) t.setAttribute('style', 'font-family:var(--f-mono);font-weight:500;font-size:13px');
+  const s = el('text', { x: n.x + 12, y: n.y + 46, class: 's' }, g); s.textContent = n.s;
+  const badge = el('g', { visibility: 'hidden' }, g);
+  el('circle', { cx: n.x + n.w - 4, cy: n.y + 4, r: 11, fill: cssv('--accent') }, badge);
+  const bt = el('text', { x: n.x + n.w - 4, y: n.y + 8, 'text-anchor': 'middle', class: 'badge' }, badge);
+  nodeEls[n.id] = { g, badge, bt };
+  g.addEventListener('click', () => onNode(n.id));
+  g.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); onNode(n.id); } });
+});
+
+/* ---------- panel ---------- */
+const panel = document.getElementById('panel');
+const esc = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+let mode = 'explore', selected = null, scen = 0, step = 0;
+
+function clearHi() {
+  svg.classList.remove('focus');
+  Object.values(nodeEls).forEach(o => { o.g.classList.remove('lit', 'sel'); o.badge.setAttribute('visibility', 'hidden'); });
+  Object.values(edgeEls).forEach(o => { o.p.classList.remove('lit'); o.p.setAttribute('marker-end', 'url(#ar-muted)'); o.lab && o.lab.classList.remove('lit'); });
+}
+function litEdge(key) { const o = edgeEls[key]; if (!o) return; o.p.classList.add('lit'); o.p.setAttribute('marker-end', 'url(#ar-accent)'); o.lab && o.lab.classList.add('lit'); }
+
+function renderNode(id) {
+  const n = N[id], d = D[id];
+  const [stroke] = C[n.k];
+  panel.innerHTML = `
+    <div class="eyebrow">${KIND_LABEL[n.k]}</div>
+    <h3>${esc(n.t)}</h3>
+    <p>${d.what}</p>
+    ${d.nums.length ? `<div class="sec"><div class="lab">Numbers</div><ul>${d.nums.map(x => `<li>${x}</li>`).join('')}</ul></div>` : ''}
+    ${d.files.length ? `<div class="sec"><div class="lab">Where it lives</div><div class="files">${d.files.map(f => `<code>${f}</code>`).join('')}</div></div>` : ''}
+    <div class="sec"><div class="lab">Why this way</div><p class="why">${d.why}</p></div>`;
+}
+function renderIntro() {
+  panel.innerHTML = `
+    <div class="eyebrow">Start here</div>
+    <h3>Four layers, one file</h3>
+    <p><b>Build</b> reads the parsed papers and reviews once, cuts them into chunks, embeds every chunk on the GPU server and extracts concepts with Haiku.</p>
+    <p><b>Storage</b> is a single SQLite file holding the text, the keyword index, the vectors and the graph.</p>
+    <p><b>Query engine</b> answers in-process: keyword and vector search fused by rank, plus graph counts that need no GPU.</p>
+    <p><b>Agent access</b> is an MCP server that Claude Code or Codex calls, guided by skills that insist on citations.</p>
+    <p class="why">Click a box for details, or switch to <b>Follow a query</b>.</p>`;
+}
+function onNode(id) {
+  if (mode === 'follow') setMode('explore');
+  clearHi();
+  selected = id;
+  svg.classList.add('focus');
+  nodeEls[id].g.classList.add('sel');
+  E.forEach(([f, t]) => { if (f === id || t === id) { litEdge(f + '>' + t); nodeEls[f === id ? t : f].g.classList.add('lit'); } });
+  renderNode(id);
+}
+
+function renderStep() {
+  const sc = SCEN[scen], st = sc.steps[step];
+  clearHi();
+  svg.classList.add('focus');
+  st.n.forEach(id => nodeEls[id].g.classList.add('lit'));
+  st.e.forEach(([f, t]) => litEdge(f + '>' + t));
+  const first = nodeEls[st.n[0]]; first.badge.setAttribute('visibility', 'visible'); first.bt.textContent = step + 1;
+  panel.innerHTML = `
+    <div class="stepper">
+      <label class="eyebrow" for="scen">Question</label>
+      <select id="scen">${SCEN.map((s, i) => `<option value="${i}"${i === scen ? ' selected' : ''}>${esc(s.name)}</option>`).join('')}</select>
+      <div class="dots">${sc.steps.map((_, i) => `<button aria-label="Step ${i + 1}" class="${i <= step ? 'on' : ''}" data-i="${i}"></button>`).join('')}</div>
+    </div>
+    <div class="sec">
+      <div class="eyebrow">Step ${step + 1} of ${sc.steps.length}</div>
+      <h3>${esc(st.h)}</h3>
+      ${st.call ? `<div class="call">${esc(st.call)}</div>` : ''}
+      <p>${esc(st.b)}</p>
+    </div>
+    <div class="stepnav">
+      <button class="btn" id="prev" ${step === 0 ? 'disabled' : ''}>Back</button>
+      <button class="btn primary" id="next">${step === sc.steps.length - 1 ? 'Start over' : 'Next step'}</button>
+      <span class="count">← → keys</span>
+    </div>`;
+  panel.querySelector('#scen').onchange = e => { scen = +e.target.value; step = 0; renderStep(); };
+  panel.querySelector('#prev').onclick = () => go(-1);
+  panel.querySelector('#next').onclick = () => go(1);
+  panel.querySelectorAll('.dots button').forEach(b => b.onclick = () => { step = +b.dataset.i; renderStep(); });
+}
+function go(d) {
+  const len = SCEN[scen].steps.length;
+  step = d > 0 && step === len - 1 ? 0 : Math.max(0, Math.min(len - 1, step + d));
+  renderStep();
+}
+document.addEventListener('keydown', e => {
+  if (mode !== 'follow' || e.target.tagName === 'SELECT') return;
+  if (e.key === 'ArrowRight') go(1); else if (e.key === 'ArrowLeft') go(-1);
+});
+
+function setMode(m) {
+  mode = m;
+  document.getElementById('m-explore').setAttribute('aria-pressed', m === 'explore');
+  document.getElementById('m-follow').setAttribute('aria-pressed', m === 'follow');
+  clearHi();
+  if (m === 'follow') renderStep(); else { selected = null; renderIntro(); }
+}
+document.getElementById('m-explore').onclick = () => setMode('explore');
+document.getElementById('m-follow').onclick = () => setMode('follow');
+svg.addEventListener('click', e => { if (mode === 'explore' && e.target === svg) setMode('explore'); });
+
+/* ---------- ledger ---------- */
+document.getElementById('ledger').innerHTML = CHOICES.map(c => `
+  <article class="choice">
+    <h3>${esc(c.t)}</h3>
+    <div class="row"><span>Why</span><p>${esc(c.why)}</p></div>
+    <div class="row"><span>Trade-off</span><p>${esc(c.cost)}</p></div>
+    <div class="row"><span>Revisit</span><p>${esc(c.when)}</p></div>
+    <div class="src">${esc(c.src)}</div>
+  </article>`).join('');
+
+renderIntro();
+</script>

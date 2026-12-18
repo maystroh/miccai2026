@@ -37,6 +37,7 @@
     <a href="#brain">Brain Graph</a>
     <a href="#discovery">Discovery Finder</a>
     <a href="#charts">Acceptance &amp; code</a>
+    <a href="#how">How it was built</a>
   </nav>
   <a class="gh" href="https://github.com/maystroh/miccai2026">GitHub &#8599;</a>
 </header>
@@ -48,13 +49,14 @@
     <div class="cards">
       <a class="card" href="#brain"><h2>Brain Graph</h2><p>Every paper, concept and dataset as a graph. Pick a modality, filter by text, open a paper to see its abstract, tags and nearest neighbours.</p></a>
       <a class="card" href="#discovery"><h2>Discovery Finder</h2><p>Filter papers by modality, task, anatomy and methodological signals such as external validation, calibration or code release.</p></a>
+      <a class="card" href="#how"><h2>How it was built</h2><p>An interactive diagram of the pipeline: papers cut into chunks, Qwen3-Embedding-4B vectors, concepts extracted once with Claude Haiku 5.5, the graph, search and the agent tools.</p></a>
       <a class="card" href="#charts"><h2>Acceptance &amp; code</h2><p>How papers moved through review, and how many list a public code link, per modality.</p></a>
     </div>
     <p class="note">Built from titles, abstracts, tags and links to <a href="https://papers.miccai.org/miccai-2026/">papers.miccai.org</a>. Papers and reviews belong to their authors and publishers and are not reproduced here. Want to search full text or run your own analysis? Use the tools and agent skills in the <a href="https://github.com/maystroh/miccai2026">GitHub repository</a>.</p>
   </div>
 </template>
 <script>
-  const views = { brain: "brain/index.html", discovery: "discovery/index.html", charts: "charts/index.html" };
+  const views = { brain: "brain/index.html", discovery: "discovery/index.html", charts: "charts/index.html", how: "how/index.html" };
   const main = document.getElementById("main");
   function show() {
     const key = (location.hash || "#home").slice(1);

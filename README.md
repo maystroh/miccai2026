@@ -9,6 +9,9 @@ Everything runs on your machine. This repo holds the code, the skills and our ow
 **not** include the papers or the reviews, which are not ours to redistribute: you build a local copy
 from the open-access versions ([how](docs/DATA.md)).
 
+**Explore in your browser:** [maystroh.github.io/miccai2026](https://maystroh.github.io/miccai2026/), with the brain graph,
+the discovery finder and the acceptance and code-availability charts. Nothing to install.
+
 ## Quickstart
 
 ```bash

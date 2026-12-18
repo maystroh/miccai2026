@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MICCAI 2026 Explorer</title>
+<style>
+  :root { --ink:#1d1d1b; --muted:#5f6368; --line:#e3e3e0; --accent:#2f6fdf; --bg:#fafaf8; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--ink); background:var(--bg); }
+  header { display:flex; align-items:center; gap:24px; padding:0 20px; height:52px; border-bottom:1px solid var(--line); background:#fff; position:sticky; top:0; z-index:2; }
+  header .brand { font-weight:650; white-space:nowrap; }
+  nav { display:flex; gap:4px; overflow-x:auto; }
+  nav a { padding:6px 12px; border-radius:6px; color:var(--muted); text-decoration:none; white-space:nowrap; }
+  nav a:hover { background:#f0f0ee; color:var(--ink); }
+  nav a[aria-current="page"] { background:#e8effc; color:var(--accent); font-weight:600; }
+  header .gh { margin-left:auto; color:var(--muted); text-decoration:none; white-space:nowrap; }
+  main { height:calc(100% - 52px); }
+  iframe { border:0; width:100%; height:100%; display:block; background:#fff; }
+  .home { max-width:880px; margin:0 auto; padding:40px 20px 60px; height:100%; overflow:auto; }
+  .home h1 { font-size:28px; margin:0 0 8px; }
+  .home p.lead { color:var(--muted); margin:0 0 28px; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:16px; }
+  .card { display:block; padding:18px; border:1px solid var(--line); border-radius:10px; background:#fff; color:inherit; text-decoration:none; }
+  .card:hover { border-color:var(--accent); }
+  .card h2 { font-size:17px; margin:0 0 6px; }
+  .card p { margin:0; color:var(--muted); font-size:14px; }
+  .note { margin-top:32px; font-size:13px; color:var(--muted); border-top:1px solid var(--line); padding-top:16px; }
+  .note a { color:var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <span class="brand">MICCAI 2026 Explorer</span>
+  <nav id="nav">
+    <a href="#home">Home</a>
+    <a href="#brain">Brain Graph</a>
+    <a href="#discovery">Discovery Finder</a>
+    <a href="#charts">Acceptance &amp; code</a>
+  </nav>
+  <a class="gh" href="https://github.com/maystroh/miccai2026">GitHub &#8599;</a>
+</header>
+<main id="main"></main>
+<template id="home-tpl">
+  <div class="home">
+    <h1>Explore the MICCAI 2026 main conference</h1>
+    <p class="lead">1,161 accepted papers across 18 imaging and data modalities. Everything runs in your browser; nothing to install.</p>
+    <div class="cards">
+      <a class="card" href="#brain"><h2>Brain Graph</h2><p>Every paper, concept and dataset as a graph. Pick a modality, filter by text, open a paper to see its abstract, tags and nearest neighbours.</p></a>
+      <a class="card" href="#discovery"><h2>Discovery Finder</h2><p>Filter papers by modality, task, anatomy and methodological signals such as external validation, calibration or code release.</p></a>
+      <a class="card" href="#charts"><h2>Acceptance &amp; code</h2><p>How papers moved through review, and how many list a public code link, per modality.</p></a>
+    </div>
+    <p class="note">Built from titles, abstracts, tags and links to <a href="https://papers.miccai.org/miccai-2026/">papers.miccai.org</a>. Papers and reviews belong to their authors and publishers and are not reproduced here. Want to search full text or run your own analysis? Use the tools and agent skills in the <a href="https://github.com/maystroh/miccai2026">GitHub repository</a>.</p>
+  </div>
+</template>
+<script>
+  const views = { brain: "brain/index.html", discovery: "discovery/index.html", charts: "charts/index.html" };
+  const main = document.getElementById("main");
+  function show() {
+    const key = (location.hash || "#home").slice(1);
+    main.replaceChildren();
+    if (views[key]) {
+      const frame = document.createElement("iframe");
+      frame.src = views[key];
+      frame.title = key;
+      main.appendChild(frame);
+    } else {
+      main.appendChild(document.getElementById("home-tpl").content.cloneNode(true));
+    }
+    for (const a of document.querySelectorAll("#nav a")) {
+      if (a.getAttribute("href") === "#" + (views[key] ? key : "home")) a.setAttribute("aria-current", "page");
+      else a.removeAttribute("aria-current");
+    }
+  }
+  addEventListener("hashchange", show);
+  show();
+</script>
+</body>
+</html>

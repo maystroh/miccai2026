@@ -11,10 +11,12 @@ automated retrieval from checked source passages. It does not train imaging
 models, establish clinical utility or certify a novel research contribution.
 
 > **In this public repo** only the scripts, curated inputs, write-ups, counts and figures are
-> included. Files that quote paper text (`index.html`, `corpus_map.json`, `paper_signals.csv`,
+> included. Files that quote paper full text (`corpus_map.json`, `paper_signals.csv`,
 > `retrieval_evidence.csv`, `checked_evidence.*`, `checked_rebuttals.csv`,
 > `cross_modality_reading_links.csv`, `lexical_topic_assignments.csv`) are regenerated on your machine
-> by the commands below once you have a local corpus ([DATA.md](../../docs/DATA.md)).
+> by the commands below once you have a local corpus ([DATA.md](../../docs/DATA.md)). The offline
+> finder (`index.html`) holds titles, abstracts, tags, links and our own short claims, and is published
+> on the [project website](https://maystroh.github.io/miccai2026/#discovery).
 > Repository-access status comes from an optional local input; without it the column reads `unknown`.
 
 ## Reproduction

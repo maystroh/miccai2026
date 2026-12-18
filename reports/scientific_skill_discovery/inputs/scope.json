@@ -1,0 +1,13 @@
+{
+  "analysis_date": "2026-10-24",
+  "corpus": "Published_papers/*/papers_links.csv and */paper.md",
+  "identity": "paper_url",
+  "modality_source": "Published_papers/deduplication_map.csv source_modality",
+  "review_type": "Exploratory corpus evidence map; single AI analyst; not a systematic review or meta-analysis",
+  "skills_repository": "https://github.com/K-Dense-AI/scientific-agent-skills",
+  "skills_commit": "593377bb048752abb0152deab9fbb1083a6087df",
+  "primary_question": "Which modality-specific combinations of methods, deployment constraints, and missing evaluation evidence yield useful falsifiable research questions?",
+  "counting_rule": "Each paper counted once overall; once within every original modality; modality totals overlap.",
+  "interpretation_rule": "Term matches are retrieval signals, not adjudicated evidence of experimental practice. No match is not evidence of absence.",
+  "source_preservation": "Read source papers only; write derived artifacts separately; do not fetch code implementations or raw patient data."
+}

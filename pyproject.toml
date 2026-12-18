@@ -25,3 +25,6 @@ dev = ["pytest"]
 
 [tool.setuptools.packages.find]
 include = ["src", "src.*"]
+
+[tool.setuptools.package-data]
+"src.miccai_brain" = ["dashboard_template.html"]

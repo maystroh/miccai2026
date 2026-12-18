@@ -113,7 +113,7 @@ $("topic").innerHTML = `<option value="">All topics (${P.length})</option>` +
   DATA.topics.map((t) => `<option value="${esc(t.modality)}">${esc(t.modality)} (${t.papers})</option>`).join("");
 try { const saved = localStorage.getItem("brain.topic"); if (saved !== null) $("topic").value = saved; } catch (e) {}
 
-let selected = null, matches = null;
+let selected = null, matches = null, detailId = null;
 const Graph = ForceGraph()($("graph"))
   .nodeId("id").nodeLabel((n) => esc(n.label))
   .linkColor((l) => l.kind === "sim" ? css("--edge") : "rgba(140,140,140,0.10)")
@@ -171,6 +171,21 @@ function build() {
     if (w >= minS && keep.has(a) && keep.has(b)) links.push({source: "p" + a, target: "p" + b, kind: "sim", w});
   });
   Graph.graphData({nodes, links});
+  if (selected) {  // keep the selection only if its node is still drawn; recompute its neighbours
+    const still = nodes.find((x) => x.id === selected.node.id);
+    if (still) {
+      const near = new Set([still.id]);
+      links.forEach((l) => { if (l.source === still.id) near.add(l.target); if (l.target === still.id) near.add(l.source); });
+      selected = {node: still, near};
+      showDetail(still.id);  // refresh lists for the new topic
+    } else {
+      selected = null;
+      detailId = null;
+      $("detail").innerHTML = '<p class="empty">Click a paper, concept or dataset to see its details and neighbours.</p>';
+    }
+  } else if (detailId) {
+    showDetail(detailId);  // details opened without a drawn node: refresh for the new topic
+  }
   $("nodecount").textContent = `${keep.size} papers · ${nodes.length - keep.size} concept/dataset nodes · ${links.length} links`;
   topList("topConcepts", [...cCount].filter(([c]) => !TAG_KINDS.has(C[c].k)), C, "c");
   topList("topDatasets", [...dCount], D, "d");
@@ -220,6 +235,7 @@ function select(n) {
 function paperLink(i) { return `<li data-id="p${i}"><span>${esc(P[i].t)}</span></li>`; }
 
 function showDetail(id) {
+  detailId = id;
   const type = id[0], i = +id.slice(1), el = $("detail");
   if (type === "p") {
     const p = P[i];

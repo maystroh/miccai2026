@@ -14,6 +14,10 @@ The code reads a local corpus of MICCAI 2026 papers and reviews. That corpus is 
   with no license for bulk redistribution, so they are not included either.
 - **What is ours** (code, skills, curated vocabularies, discovery write-ups, counts and figures) is in
   this repo under the MIT License.
+- **The website** ([maystroh.github.io/miccai2026](https://maystroh.github.io/miccai2026/)) shows paper
+  metadata only: titles, authors, full abstracts, MICCAI tags,
+  decisions, our own extracted concepts and claims, and links to each paper's official page. No full text
+  and no review text.
 
 Everything below builds a private copy on your own machine, for your own research.
 

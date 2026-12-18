@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MICCAI 2026: acceptance and code availability</title>
+<style>
+  body { margin:0; font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:#1d1d1b; background:#fff; }
+  .wrap { max-width:1000px; margin:0 auto; padding:32px 20px 60px; }
+  h1 { font-size:24px; margin:0 0 6px; } h2 { font-size:19px; margin:36px 0 6px; }
+  p { color:#4a4a48; margin:6px 0 14px; }
+  img { max-width:100%; height:auto; border:1px solid #e3e3e0; border-radius:8px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:14px; }
+  a { color:#2f6fdf; } .small { font-size:13px; color:#6a6a68; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Acceptance and code availability</h1>
+  <p class="small">Snapshot of the 1,161 accepted MICCAI 2026 main-conference papers. Repository links checked on 1 October 2026.</p>
+
+  <h2>Code availability</h2>
+  <p>885 of 1,161 papers (76%) list a code link, and 828 repository pages were publicly reachable when checked. A listed link is a declaration, not proof that the code reproduces the paper, and a missing link means unknown, not absent. Modality counts overlap, because a paper can belong to several modalities.</p>
+  <img src="overall_availability.svg" alt="Overall repository availability across 1,161 papers">
+  <img src="availability_by_modality.svg" alt="Repository availability by modality" style="margin-top:14px">
+  <p class="small">Data: <a href="availability_by_modality.csv">availability_by_modality.csv</a></p>
+
+  <h2>How papers moved through review</h2>
+  <p>How many of a paper's reviewers gave an accepting score (4 to 6), split by the area chair's first decision: accept directly or invite a rebuttal. Shown for all papers and for the four largest modalities. Every paper here was finally accepted.</p>
+  <img src="all_papers.png" alt="Review outcomes for all papers">
+  <div class="grid" style="margin-top:14px">
+    <img src="CT-XRay.png" alt="Review outcomes, CT and X-ray">
+    <img src="MRI.png" alt="Review outcomes, MRI">
+    <img src="ultrasounds.png" alt="Review outcomes, ultrasound">
+    <img src="Histology.png" alt="Review outcomes, histology">
+  </div>
+</div>
+</body>
+</html>

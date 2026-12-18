@@ -9,7 +9,7 @@ from . import store
 TEMPLATE = Path(__file__).with_name("dashboard_template.html")
 
 
-def export_graph(conn, min_concept_papers: int = 2, max_abstract: int = 900) -> dict:
+def export_graph(conn, min_concept_papers: int = 2, max_abstract: int = 0) -> dict:
     papers = [store.paper_row(conn, r[0]) for r in conn.execute("SELECT paper_id FROM papers ORDER BY paper_id")]
     index = {p["paper_id"]: i for i, p in enumerate(papers)}
 
@@ -38,7 +38,7 @@ def export_graph(conn, min_concept_papers: int = 2, max_abstract: int = 900) -> 
     out_papers = []
     for p in papers:
         abstract = p["abstract"]
-        if len(abstract) > max_abstract:
+        if max_abstract and len(abstract) > max_abstract:  # 0 keeps abstracts whole
             abstract = abstract[:max_abstract].rsplit(" ", 1)[0] + "…"
         out_papers.append({
             "id": p["paper_id"], "t": p["title"], "m": p["modalities"], "d": p["decision"],

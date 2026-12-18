@@ -1,0 +1,45 @@
+# Python and environments
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.cache/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Paper corpus and reviews: not redistributable, keep local
+/Published_papers/
+/Published_reviews/
+*.pdf
+
+# MICCAI brain build outputs
+reports/miccai_brain/brain.sqlite
+reports/miccai_brain/brain.embcache.sqlite
+reports/miccai_brain/brain.json
+reports/miccai_brain/brain.html
+reports/miccai_brain/llm/
+
+# Discovery outputs that quote paper text
+reports/scientific_skill_discovery/*
+!reports/scientific_skill_discovery/README.md
+!reports/scientific_skill_discovery/MODALITY_CARDS.md
+!reports/scientific_skill_discovery/RESEARCH_QUESTIONS.md
+!reports/scientific_skill_discovery/SKILLS_AUDIT.md
+!reports/scientific_skill_discovery/skill_catalog.csv
+!reports/scientific_skill_discovery/research_brief.md
+!reports/scientific_skill_discovery/modality_signals.csv
+!reports/scientific_skill_discovery/lexical_topics.json
+!reports/scientific_skill_discovery/modality_*.png
+!reports/scientific_skill_discovery/modality_*.svg
+!reports/scientific_skill_discovery/inputs/
+
+# Personal working files
+/runs/RESOURCES.md
+/runs/*/
+docs/LOCAL_RESEARCH_INTERESTS.md
+*.bak-*

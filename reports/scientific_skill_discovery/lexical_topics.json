@@ -1,0 +1,394 @@
+[
+  {
+    "topic": 0,
+    "terms": [
+      "diffusion",
+      "synthesis",
+      "flow",
+      "generative",
+      "generation",
+      "latent",
+      "image",
+      "flow matching",
+      "matching",
+      "fidelity",
+      "conditional",
+      "quality"
+    ],
+    "retrieval_anchors": [
+      "1142-Paper5961",
+      "0331-Paper3595",
+      "1059-Paper0293",
+      "1125-Paper4912",
+      "1149-Paper4757",
+      "0340-Paper3850",
+      "0711-Paper4295",
+      "1107-Paper1396"
+    ],
+    "largest_weight_papers": 67
+  },
+  {
+    "topic": 1,
+    "terms": [
+      "language",
+      "reasoning",
+      "medical",
+      "visual",
+      "vision language",
+      "language models",
+      "vision",
+      "vlms",
+      "evidence",
+      "vqa",
+      "grounding",
+      "models"
+    ],
+    "retrieval_anchors": [
+      "0484-Paper5659",
+      "0923-Paper4764",
+      "0154-Paper6558",
+      "0169-Paper3633",
+      "0267-Paper6556",
+      "0595-Paper4615",
+      "1132-Paper4543",
+      "0263-Paper0286"
+    ],
+    "largest_weight_papers": 92
+  },
+  {
+    "topic": 2,
+    "terms": [
+      "segmentation",
+      "medical image",
+      "module",
+      "net",
+      "global",
+      "feature",
+      "features",
+      "image segmentation",
+      "semantic",
+      "medical",
+      "image",
+      "local"
+    ],
+    "retrieval_anchors": [
+      "0429-Paper1781",
+      "0452-Paper4167",
+      "0911-Paper2653",
+      "1074-Paper1575",
+      "1140-Paper4748",
+      "0461-Paper1498",
+      "0702-Paper1321",
+      "0567-Paper2035"
+    ],
+    "largest_weight_papers": 105
+  },
+  {
+    "topic": 3,
+    "terms": [
+      "modality",
+      "multimodal",
+      "modal",
+      "missing",
+      "survival",
+      "modalities",
+      "cross modal",
+      "fusion",
+      "cross",
+      "survival prediction",
+      "prediction",
+      "missing modality"
+    ],
+    "retrieval_anchors": [
+      "0428-Paper5435",
+      "0893-Paper2015",
+      "0355-Paper6476",
+      "0473-Paper5288",
+      "0275-Paper2542",
+      "0714-Paper2148",
+      "0956-Paper3767",
+      "0538-Paper1405"
+    ],
+    "largest_weight_papers": 76
+  },
+  {
+    "topic": 4,
+    "terms": [
+      "adaptation",
+      "domain",
+      "test time",
+      "test",
+      "time adaptation",
+      "shifts",
+      "tta",
+      "time",
+      "target",
+      "domain shifts",
+      "source",
+      "domains"
+    ],
+    "retrieval_anchors": [
+      "1040-Paper2304",
+      "1090-Paper4192",
+      "1043-Paper1573",
+      "0027-Paper2507",
+      "0583-Paper4786",
+      "0618-Paper0246",
+      "0322-Paper6534",
+      "0031-Paper3550"
+    ],
+    "largest_weight_papers": 54
+  },
+  {
+    "topic": 5,
+    "terms": [
+      "surgical",
+      "temporal",
+      "video",
+      "frame",
+      "action",
+      "videos",
+      "frames",
+      "surgery",
+      "surgical video",
+      "recognition",
+      "memory",
+      "long"
+    ],
+    "retrieval_anchors": [
+      "1013-Paper4572",
+      "0922-Paper2781",
+      "1016-Paper1882",
+      "1012-Paper3502",
+      "0772-Paper1619",
+      "1036-Paper1672",
+      "0240-Paper4663",
+      "0978-Paper5645"
+    ],
+    "largest_weight_papers": 86
+  },
+  {
+    "topic": 6,
+    "terms": [
+      "brain",
+      "functional",
+      "fmri",
+      "graph",
+      "connectivity",
+      "network",
+      "disease",
+      "functional connectivity",
+      "temporal",
+      "subject",
+      "networks",
+      "fc"
+    ],
+    "retrieval_anchors": [
+      "0184-Paper2999",
+      "0015-Paper0825",
+      "0443-Paper2504",
+      "0560-Paper5462",
+      "0569-Paper2916",
+      "0117-Paper0936",
+      "0688-Paper3586",
+      "0985-Paper0830"
+    ],
+    "largest_weight_papers": 80
+  },
+  {
+    "topic": 7,
+    "terms": [
+      "mil",
+      "slide",
+      "instance",
+      "wsi",
+      "instance learning",
+      "multiple instance",
+      "multiple",
+      "pathology",
+      "learning mil",
+      "slide image",
+      "wsis",
+      "slide images"
+    ],
+    "retrieval_anchors": [
+      "0601-Paper6341",
+      "0426-Paper2838",
+      "0039-Paper5366",
+      "0853-Paper1120",
+      "0035-Paper3002",
+      "0272-Paper4926",
+      "0800-Paper0366",
+      "0613-Paper6616"
+    ],
+    "largest_weight_papers": 53
+  },
+  {
+    "topic": 8,
+    "terms": [
+      "clinical",
+      "detection",
+      "screening",
+      "multi",
+      "deep",
+      "risk",
+      "dataset",
+      "using",
+      "learning",
+      "clinically",
+      "patients",
+      "deep learning"
+    ],
+    "retrieval_anchors": [
+      "0841-Paper6617",
+      "1000-Paper0549",
+      "0863-Paper6181",
+      "0591-Paper2399",
+      "0160-Paper4854",
+      "0834-Paper4314",
+      "0187-Paper5885",
+      "0694-Paper1327"
+    ],
+    "largest_weight_papers": 175
+  },
+  {
+    "topic": 9,
+    "terms": [
+      "foundation",
+      "foundation models",
+      "models",
+      "tasks",
+      "shot",
+      "efficient",
+      "foundation model",
+      "tuning",
+      "fine tuning",
+      "large",
+      "scale",
+      "large scale"
+    ],
+    "retrieval_anchors": [
+      "0756-Paper4755",
+      "0014-Paper4243",
+      "0794-Paper0966",
+      "1006-Paper2756",
+      "0653-Paper4389",
+      "0808-Paper5999",
+      "0018-Paper3573",
+      "0207-Paper3433"
+    ],
+    "largest_weight_papers": 95
+  },
+  {
+    "topic": 10,
+    "terms": [
+      "semi supervised",
+      "semi",
+      "supervised",
+      "segmentation",
+      "pseudo",
+      "unlabeled",
+      "image segmentation",
+      "label",
+      "labels",
+      "annotations",
+      "labeled",
+      "consistency"
+    ],
+    "retrieval_anchors": [
+      "0307-Paper0556",
+      "0840-Paper4232",
+      "0276-Paper1048",
+      "0318-Paper3395",
+      "0458-Paper0945",
+      "0573-Paper5539",
+      "0214-Paper0946",
+      "0474-Paper2263"
+    ],
+    "largest_weight_papers": 62
+  },
+  {
+    "topic": 11,
+    "terms": [
+      "gene",
+      "expression",
+      "gene expression",
+      "transcriptomics",
+      "spatial transcriptomics",
+      "st",
+      "spatial",
+      "expression prediction",
+      "prediction",
+      "histology",
+      "transcriptomics st",
+      "tissue"
+    ],
+    "retrieval_anchors": [
+      "0480-Paper3824",
+      "0178-Paper5249",
+      "0201-Paper1131",
+      "1061-Paper5521",
+      "0658-Paper5167",
+      "0417-Paper1384",
+      "0109-Paper1400",
+      "0147-Paper4489"
+    ],
+    "largest_weight_papers": 16
+  },
+  {
+    "topic": 12,
+    "terms": [
+      "reconstruction",
+      "3d",
+      "motion",
+      "mri",
+      "cardiac",
+      "view",
+      "2d",
+      "geometry",
+      "registration",
+      "resolution",
+      "implicit",
+      "end"
+    ],
+    "retrieval_anchors": [
+      "0167-Paper0099",
+      "0719-Paper3825",
+      "0412-Paper2298",
+      "0450-Paper0664",
+      "0329-Paper3704",
+      "0866-Paper1142",
+      "0413-Paper0972",
+      "0993-Paper1735"
+    ],
+    "largest_weight_papers": 147
+  },
+  {
+    "topic": 13,
+    "terms": [
+      "report",
+      "report generation",
+      "reports",
+      "generation",
+      "radiology",
+      "radiology report",
+      "retrieval",
+      "text",
+      "clinically",
+      "language",
+      "ray",
+      "chest"
+    ],
+    "retrieval_anchors": [
+      "0153-Paper3601",
+      "0848-Paper1791",
+      "0289-Paper4526",
+      "1150-Paper1545",
+      "0944-Paper0238",
+      "0462-Paper1067",
+      "0804-Paper4076",
+      "0142-Paper2409"
+    ],
+    "largest_weight_papers": 53
+  }
+]

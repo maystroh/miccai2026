@@ -1,0 +1,29 @@
+{
+  "date": "2026-10-24",
+  "purpose": "Challenge candidate research directions with located primary prior work; not certify novelty.",
+  "sources": ["Local indexed MICCAI 2026 main-conference full texts and review CSVs", "Web search with arXiv and MICCAI primary-source queries", "Direct arXiv abstract and official CVF paper pages", "One author-maintained workshop project page"],
+  "queries": [
+    "missing modality calibration domain shift segmentation conformal",
+    "MRI synthesis biological ambiguity PET",
+    "ultrasound conformal quality temporal",
+    "histopathology conformal distribution shift stain",
+    "site:arxiv.org conformal prediction medical segmentation distribution shift missing modalities",
+    "site:arxiv.org conformal video segmentation temporal dependence ultrasound",
+    "site:arxiv.org histopathology conformal prediction distribution shift calibration",
+    "site:papers.miccai.org/miccai-2026 When Brains Disagree",
+    "site:arxiv.org conformal video segmentation",
+    "site:arxiv.org conformal echocardiography",
+    "site:arxiv.org synthesis hallucinations medical MRI",
+    "site:arxiv.org conformal prediction calibration model selection early stopping reuse validation",
+    "site:arxiv.org selection calibration conformal medical segmentation",
+    "site:papers.miccai.org/miccai-2026 conformal"
+  ],
+  "verified_primary_neighbors": [
+    {"url":"https://arxiv.org/abs/2301.11556","title":"Conformal inference is (almost) free for neural networks trained with early stopping","effect":"General model-selection-aware calibration exists; H01 must be narrower."},
+    {"url":"https://arxiv.org/abs/2609.30781","title":"Missingness-Aware Conformal Prediction Under Cross-Hospital Distribution Shift","effect":"H02 broad formulation has adjacent prior art; pooled and site-wise conclusions can differ."},
+    {"url":"https://arxiv.org/abs/2207.05796","title":"Estimating Test Performance for AI Medical Devices under Distribution Shift with Conformal Prediction","effect":"H05 cannot claim label-free or conformal performance monitoring as new."},
+    {"url":"https://openaccess.thecvf.com/content/CVPR2026/papers/Kim_HalluGen_Synthesizing_Realistic_and_Controllable_Hallucinations_for_Evaluating_Image_Restoration_CVPR_2026_paper.pdf","title":"HalluGen: Synthesizing Realistic and Controllable Hallucinations for Evaluating Image Restoration","effect":"Hallucination generation/detection benchmarks are already present in adjacent medical-restoration work."},
+    {"url":"https://www.josecosta.fr/multitab","title":"Single-Pass Conformal Cross-Modal Anomaly Screening with Tabular Foundation Models","effect":"The author's MICCAI workshop project page discusses reference/calibration reuse; workshop-only work lies outside the 1,161 main-conference scan."}
+  ],
+  "limits": ["Single AI analyst, with no independent eligibility or evidence review", "Search-result counts were not used as research-coverage estimates", "No exhaustive PubMed, Scopus, Web of Science or conference-workshop search", "Named neighboring sources were checked to challenge proposals, not to perform a complete synthesis of their results", "No claim of first-ever novelty", "H04 and H06 still require a dedicated broader prior-art search", "Raw data, author implementations, supplements and all repository releases were not independently audited"]
+}
